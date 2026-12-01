@@ -86,9 +86,11 @@ class PandaStatusIdleLight(PandaStatusEntity, LightEntity):
         ha_brightness = brightness or self._attr_brightness or 255
         device_brightness = tools.to_device_brightness(ha_brightness)
         client = self.coordinator.config_entry.runtime_data.client
-        await client.async_send(tools.create_idle_light_mode_payload())
         await client.async_send(
-            tools.create_idle_light_payload(brightness=device_brightness)
+            tools.create_idle_light_payload(
+                is_on=True,
+                brightness=device_brightness,
+            )
         )
         self._attr_is_on = True
         self._attr_brightness = tools.to_ha_brightness(device_brightness)
@@ -98,7 +100,7 @@ class PandaStatusIdleLight(PandaStatusEntity, LightEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:  # noqa: ARG002
         """Turn off the light."""
         await self.coordinator.config_entry.runtime_data.client.async_send(
-            tools.create_idle_light_payload(brightness=0)
+            tools.create_idle_light_payload(is_on=False)
         )
         self._attr_is_on = False
         self.coordinator.schedule_idle_light_reconnect()
