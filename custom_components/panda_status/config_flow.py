@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """Adds config flow for PandaStatus."""
 
 from __future__ import annotations

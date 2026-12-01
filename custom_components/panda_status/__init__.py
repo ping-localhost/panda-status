@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """
 Custom integration to integrate panda_status with Home Assistant.
 

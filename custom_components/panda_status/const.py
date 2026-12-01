@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """Constants for panda_status."""
 
 from logging import Logger, getLogger

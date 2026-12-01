@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """Tests for Panda Status helper functions."""
 
 # ruff: noqa: S101

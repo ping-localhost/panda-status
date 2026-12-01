@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """Custom types for panda_status."""
 
 from __future__ import annotations
