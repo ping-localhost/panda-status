@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """Tools for panda_status integration."""
 
 from typing import Any

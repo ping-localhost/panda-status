@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """System health platform for the Panda Status custom component."""
 
 from __future__ import annotations

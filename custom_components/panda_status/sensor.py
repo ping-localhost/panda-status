@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """Sensor platform for Panda Status integration."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# Copyright (c) 2025-2026 Mitchell / ping-localhost
+
 """WebSocket Client."""
 
 from __future__ import annotations
