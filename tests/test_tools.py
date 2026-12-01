@@ -146,25 +146,6 @@ def test_get_idle_light_on_prefers_idle_brightness_over_led_state() -> None:
 
 
 @pytest.mark.parametrize(
-    ("value", "expected"),
-    [(False, False), (True, True), (0, False), (1, True)],
-)
-def test_get_idle_light_on_prefers_settings_power_state(
-    value: object,
-    expected: object,
-) -> None:
-    """Prefer the explicit RGB power state reported by Panda Status firmware."""
-    data = {
-        "led": {"on": not bool(value)},
-        "settings": {
-            "on": value,
-            "list2": [{}, {"brightness": int(not bool(value)) * 50}],
-        },
-    }
-    assert tools.get_idle_light_on(data) is expected
-
-
-@pytest.mark.parametrize(
     ("brightness", "expected"),
     [(100, True), (0, False)],
 )
@@ -177,35 +158,22 @@ def test_get_idle_light_on_from_settings_list(
     assert tools.get_idle_light_on(data) is expected
 
 
+def test_idle_light_mode_payload_matches_device_command() -> None:
+    """Enable RGB idle-light mode using the device's settings command."""
+    assert json.loads(tools.create_idle_light_mode_payload()) == {
+        "settings": {"rgb_info_mode": 1, "device_wakeup": 1}
+    }
+
+
 def test_idle_light_brightness_payload_matches_device_command() -> None:
-    """Set H2D brightness and power on using the firmware's settings API."""
-    assert json.loads(tools.create_idle_light_payload(is_on=True, brightness=100)) == {
-        "settings": {
-            "rgb_info_mode": 1,
-            "on": 1,
-            "device_wakeup": 1,
-            "rgb_info_brightness": "100",
-        }
+    """Send brightness as a string and wake the device."""
+    assert json.loads(tools.create_idle_light_payload(brightness=100)) == {
+        "settings": {"rgb_info_brightness": "100", "device_wakeup": 1}
     }
 
 
 def test_idle_light_off_payload_matches_device_command() -> None:
-    """Turn power off without overwriting the saved idle-light brightness."""
-    assert json.loads(tools.create_idle_light_payload(is_on=False)) == {
-        "settings": {
-            "rgb_info_mode": 1,
-            "on": 0,
-            "device_wakeup": 1,
-        }
-    }
-
-
-def test_idle_light_power_on_preserves_saved_brightness() -> None:
-    """Turn power on without overwriting the saved idle-light brightness."""
-    assert json.loads(tools.create_idle_light_payload(is_on=True)) == {
-        "settings": {
-            "rgb_info_mode": 1,
-            "on": 1,
-            "device_wakeup": 1,
-        }
+    """Turn the idle light off by setting its brightness to zero."""
+    assert json.loads(tools.create_idle_light_payload(brightness=0)) == {
+        "settings": {"rgb_info_brightness": "0", "device_wakeup": 1}
     }

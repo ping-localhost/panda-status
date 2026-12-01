@@ -1,6 +1,6 @@
 [project]
 name = "panda_status"
-version = "2.1.4"
+version = "2.1.5"
 requires-python = ">=3.14.2"
 dependencies = [
     "colorlog",
