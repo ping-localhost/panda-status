@@ -51,8 +51,8 @@ async def async_setup_entry(
                 coordinator=coordinator,
                 entity_description=SwitchEntityDescription(
                     key="rgb_idle_light",
-                    name="RGB Idle Light Power",
-                    icon="mdi:lightbulb",
+                    name="RGB Idle Light (Switch)",
+                    icon="mdi:toggle-switch",
                     entity_category=EntityCategory.CONFIG,
                     device_class=SwitchDeviceClass.SWITCH,
                     entity_registry_enabled_default=False,
