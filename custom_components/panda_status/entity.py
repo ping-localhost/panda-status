@@ -26,16 +26,18 @@ class PandaStatusEntity(CoordinatorEntity[PandaStatusDataUpdateCoordinator]):
     ) -> None:
         """Initialize."""
         super().__init__(coordinator)
+        entry = coordinator.config_entry
+        settings = {**entry.data, **entry.options}
 
         self._attr_device_info = DeviceInfo(
             manufacturer="BigTreeTech",
             model="Panda Status",
             sw_version=tools.extract_value(coordinator.data, "settings.fw_version"),
-            name=coordinator.config_entry.data[CONF_NAME],
+            name=settings[CONF_NAME],
             identifiers={
                 (
-                    coordinator.config_entry.domain,
-                    coordinator.config_entry.entry_id,
+                    entry.domain,
+                    entry.entry_id,
                 )
             },
         )

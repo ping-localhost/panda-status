@@ -1,7 +1,8 @@
 {
   "config": {
     "abort": {
-      "already_configured": "This entry is already configured."
+      "already_configured": "This entry is already configured.",
+      "unknown": "Unable to find the config entry."
     },
     "error": {
       "connection": "Unable to connect to the server.",
@@ -15,6 +16,13 @@
           "url": "URL"
         },
         "description": "Please make sure to enter the URL as `ws://192.168.0.33/ws`."
+      },
+      "reconfigure": {
+        "data": {
+          "name": "Name for the device (optional)",
+          "url": "URL"
+        },
+        "description": "Update the Panda Status WebSocket URL and device name."
       }
     }
   },

@@ -1,82 +1,72 @@
-<h1 align="center" style="display: block; font-size: 2.5em; font-weight: bold; margin-block-start: 1em; margin-block-end: 1em;">
-<a name="logo" href="https://github.com/ping-localhost/panda-status"><img align="center" src="https://i.imgur.com/bo7pxoH.png" alt="Panda Status" style="width:100%;height:100%"/></a>
-  <br /><br /><strong>Panda Status</strong>
-</h1>
+# Panda Status for Home Assistant
 
-_Control your BigTreeTech Panda Status via Home Assistant_
+<p align="center">
+  <img src="https://i.imgur.com/bo7pxoH.png" alt="Panda Status" width="960">
+</p>
 
-[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/hacs/integration)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/ping-localhost/panda-status?style=for-the-badge)
-![GitHub Release Date](https://img.shields.io/github/release-date/ping-localhost/panda-status?style=for-the-badge)
+<p align="center">
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.11.0%2B-18BCF2?style=for-the-badge&amp;logo=homeassistant&amp;logoColor=white" alt="Home Assistant 2026.11.0 or newer"></a>
+  <a href="https://hacs.xyz/"><img src="https://img.shields.io/badge/HACS-Custom-orange?style=for-the-badge&amp;logo=homeassistantcommunitystore&amp;logoColor=white" alt="HACS custom integration"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/ping-localhost/panda-status?style=for-the-badge" alt="MIT License"></a>
+  <a href="https://github.com/ping-localhost/panda-status/stargazers"><img src="https://img.shields.io/github/stars/ping-localhost/panda-status?style=for-the-badge" alt="GitHub stars"></a>
+  <a href="https://github.com/ping-localhost/panda-status/issues"><img src="https://img.shields.io/github/issues/ping-localhost/panda-status?style=for-the-badge" alt="Open GitHub issues"></a>
+</p>
 
----
+Monitor and control your BigTreeTech Panda Status display from Home Assistant.
 
-## Overview
-
-**Panda Status** is a Home Assistant custom integration for monitoring and controlling your BigTreeTech Panda Status device. It connects via WebSocket, parses messages, and exposes device data and controls to Home Assistant.
-
-**Tested with**: V1.0.1
-
----
-
-## Project Status
-
-<table>
-  <tr>
-    <td><a href="https://github.com/ping-localhost/panda-status/actions/workflows/lint.yml" alt="lint"><img src="https://github.com/ping-localhost/panda-status/actions/workflows/lint.yml/badge.svg" alt="lint build"/></a></td>
-    <td><a href="https://github.com/ping-localhost/panda-status/actions/workflows/validate.yml" alt="MS Build"><img src="https://github.com/ping-localhost/panda-status/actions/workflows/validate.yml/badge.svg" alt="MS Build"/></a></td>
-  </tr>
-</table>
-
----
+> This is an independent community integration and is not affiliated with or
+> endorsed by BigTreeTech.
 
 ## Features
 
-### Sensors
+- Monitor the Panda Status Wi-Fi access point and network connection.
+- See the connected printer name, IP address, serial number, and state.
+- Display the Panda Status firmware and device hostname.
+- Enable or disable the Wi-Fi access point.
+- Turn the RGB idle light on or off.
+- Switch the light effect mode between supported modes.
+- Configure or reconfigure the device entirely from the Home Assistant UI.
 
-- **WiFi AP SSID**: Shows the SSID of the device's WiFi access point.
-- **Device IP address**: Displays the IP address of the Panda Status device.
-- **Device hostname**: Shows the hostname.
-- **WiFi connection state**: Indicates connection status.
-- **Printer name**: Displays the connected printer's name.
-- **Printer IP address**: Shows the printer's IP.
-- **Printer S/N**: Shows the printer's Serial Number.
-- **Printer state**: Indicates printer status.
-- **Firmware version**: Shows the firmware version.
+## Install
 
-### Switches
+<!-- ha-marketplace:exclude-start -->
+1. In Home Assistant, open **Settings → Marketplace** and search for **Panda Status**.
+2. If it is not listed, choose **Add from link** and enter
+   `ping-localhost/panda-status`, then install the repository.
+3. Go to **Settings → Devices & services → Add integration**, search for
+   **Panda Status**, and enter the WebSocket URL.
+<!-- ha-marketplace:exclude-end -->
 
-- **WiFi AP** - Allows you to enable/disable the AP.
-- **RGB Idle Light** - Allows you enable/disable the idle light
-  - It just sets the brightness to 0% or 100%.
+See the [Home Assistant Marketplace documentation][marketplace] for details.
 
-### Select Entities
+## Configure
 
-- **Light effect mode**: Lets you swap from mode on the fly (Music/H2D style).
+The integration requires no YAML configuration or Panda Status account.
 
-## Installation
+1. Open **Settings → Devices & services**.
+2. Select **Add integration** and search for **Panda Status**.
+3. Enter a WebSocket URL such as `ws://192.168.0.33/ws`.
+4. Optionally enter a custom device name.
 
-**Recommended:** Install via [HACS](https://hacs.xyz/)
+Existing entries can be updated with **Reconfigure** or **Configure**.
 
-1. Go to HACS → Integrations.
-2. [Add this repo to your HACS custom repositories](https://hacs.xyz/docs/faq/custom_repositories).
-3. Search for `Panda Status` and install.
-4. Restart Home Assistant.
-5. Set up via the configuration flow (YAML is not supported).
+## Entities
 
-## Configuration
+Panda Status creates sensors for device network, printer, firmware, and connection
+details. It also provides a switch for the Wi-Fi access point and RGB idle light,
+plus a select entity for the light effect mode.
 
-After installation, add the integration via Home Assistant UI:
+## Development
 
-1. Go to **Settings → Devices & Services**.
-2. Click **Add Integration** and search for `Panda Status`.
-3. Follow the setup prompts.
-4. The required URL has to be something like `ws://192.168.0.33/ws`.
+Install the development dependencies and run the test suite:
 
-## Support & Issues
-
-For issues or feature requests, open an [issue on GitHub](https://github.com/ping-localhost/panda-status/issues).
+```sh
+uv sync
+uv run pytest -q tests
+```
 
 ## License
 
-Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+Distributed under the [MIT License](./LICENSE).
+
+[marketplace]: https://www.home-assistant.io/integrations/marketplace/
