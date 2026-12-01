@@ -92,6 +92,8 @@ def test_returns_none_for_missing_value() -> None:
         ({"led": {"brightness": 120}}, 100),
         ({"led": {"brightness": -2}}, 0),
         ({"led": {"brightness": "50"}}, None),
+        ({"settings": {"list2": [{"brightness": 50}, {"brightness": 0}]}}, 0),
+        ({"settings": {"list2": [{"brightness": 50}]}}, None),
     ],
 )
 def test_get_idle_light_brightness(data: dict, expected: int | None) -> None:
@@ -127,23 +129,35 @@ def test_get_idle_light_on(value: object, expected: object) -> None:
     assert tools.get_idle_light_on({"led": {"on": value}}) is expected
 
 
-def test_idle_light_payload_keeps_power_and_brightness_together() -> None:
-    """Write power and optional brightness as one atomic message."""
-    assert json.loads(
-        tools.create_idle_light_payload(is_on=True, current_mode=1, brightness=50)
-    ) == {
-        "settings": {
-            "on": True,
-            "current_mode": 1,
-            "rgb_info_brightness": "50",
-        },
-        "led": {"on": True, "brightness": 50},
+@pytest.mark.parametrize(
+    ("brightness", "expected"),
+    [(100, True), (0, False)],
+)
+def test_get_idle_light_on_from_settings_list(
+    brightness: int,
+    expected: object,
+) -> None:
+    """Infer power state from the reported RGB idle-light brightness."""
+    data = {"settings": {"list2": [{}, {"brightness": brightness}]}}
+    assert tools.get_idle_light_on(data) is expected
+
+
+def test_idle_light_mode_payload_matches_device_command() -> None:
+    """Enable RGB idle-light mode using the device's settings command."""
+    assert json.loads(tools.create_idle_light_mode_payload()) == {
+        "settings": {"rgb_info_mode": 1, "device_wakeup": 1}
     }
 
 
-def test_idle_light_power_payload_preserves_brightness() -> None:
-    """Leave brightness unchanged when only toggling power."""
-    assert json.loads(tools.create_idle_light_payload(is_on=False, current_mode=1)) == {
-        "settings": {"on": False, "current_mode": 1},
-        "led": {"on": False},
+def test_idle_light_brightness_payload_matches_device_command() -> None:
+    """Send brightness as a string and wake the device."""
+    assert json.loads(tools.create_idle_light_payload(brightness=100)) == {
+        "settings": {"rgb_info_brightness": "100", "device_wakeup": 1}
+    }
+
+
+def test_idle_light_off_payload_matches_device_command() -> None:
+    """Turn the idle light off by setting its brightness to zero."""
+    assert json.loads(tools.create_idle_light_payload(brightness=0)) == {
+        "settings": {"rgb_info_brightness": "0", "device_wakeup": 1}
     }
