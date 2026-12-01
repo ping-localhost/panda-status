@@ -47,7 +47,7 @@ async def async_setup_entry(
         update_interval=timedelta(seconds=30),
     )
     entry.runtime_data = PandaStatusData(
-        client=PandaStatusWebSocket(url=settings[CONF_URL], session=None),
+        client=PandaStatusWebSocket(url=settings[CONF_URL]),
         coordinator=coordinator,
     )
 
