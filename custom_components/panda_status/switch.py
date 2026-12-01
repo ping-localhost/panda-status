@@ -51,10 +51,11 @@ async def async_setup_entry(
                 coordinator=coordinator,
                 entity_description=SwitchEntityDescription(
                     key="rgb_idle_light",
-                    name="RGB Idle Light",
+                    name="RGB Idle Light (legacy switch)",
                     icon="mdi:lightbulb",
                     entity_category=EntityCategory.CONFIG,
                     device_class=SwitchDeviceClass.SWITCH,
+                    entity_registry_enabled_default=False,
                 ),
             ),
         ]
@@ -109,21 +110,14 @@ class PandaStatusAPSwitch(PandaStatusEntity, SwitchEntity):
 
 
 class PandaStatusRGBIdleSwitch(PandaStatusEntity, SwitchEntity):
-    """Representation of the RGB Idle Light Switch."""
+    """Legacy RGB idle-light switch retained for existing installations."""
 
     def __init__(
         self,
         coordinator: PandaStatusDataUpdateCoordinator,
         entity_description: SwitchEntityDescription,
     ) -> None:
-        """
-        Initialize the RGB Idle Light Switch entity.
-
-        Args:
-            coordinator: The data update coordinator for panda_status.
-            entity_description: Description of the switch entity.
-
-        """
+        """Initialize the legacy idle-light switch."""
         super().__init__(coordinator, entity_description)
         self.entity_description = entity_description
         self._attr_is_on = self._get_state_from_data()

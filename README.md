@@ -23,7 +23,7 @@ Monitor and control your BigTreeTech Panda Status display from Home Assistant.
 - See the connected printer name, IP address, serial number, and state.
 - Display the Panda Status firmware and device hostname.
 - Enable or disable the Wi-Fi access point.
-- Turn the RGB idle light on or off.
+- Control the RGB idle light's power and brightness.
 - Switch the light effect mode between supported modes.
 - Configure or reconfigure the device entirely from the Home Assistant UI.
 
@@ -53,8 +53,10 @@ Existing entries can be updated with **Reconfigure** or **Configure**.
 ## Entities
 
 Panda Status creates sensors for device network, printer, firmware, and connection
-details. It also provides a switch for the Wi-Fi access point and RGB idle light,
-plus a select entity for the light effect mode.
+details. It also provides a switch for the Wi-Fi access point, a brightness-capable
+light for the RGB idle light, and a select entity for the light effect mode. The
+previous RGB idle-light switch is retained for existing installations and disabled
+by default for new ones.
 
 ## Development
 
