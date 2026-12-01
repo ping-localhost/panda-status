@@ -5,6 +5,7 @@
 # ruff: noqa: S101
 
 import importlib.util
+import json
 from pathlib import Path
 import sys
 from types import ModuleType
@@ -80,3 +81,69 @@ def test_extracts_nested_value() -> None:
 def test_returns_none_for_missing_value() -> None:
     """Return None when a nested value is missing."""
     assert tools.extract_value({}, "printer.name") is None
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ({"led": {"brightness": 0}}, 0),
+        ({"led": {"brightness": 50}}, 50),
+        ({"led": {"brightness": 100}}, 100),
+        ({"led": {"brightness": 120}}, 100),
+        ({"led": {"brightness": -2}}, 0),
+        ({"led": {"brightness": "50"}}, None),
+    ],
+)
+def test_get_idle_light_brightness(data: dict, expected: int | None) -> None:
+    """Parse and bound the device's reported idle-light brightness."""
+    assert tools.get_idle_light_brightness(data) == expected
+
+
+@pytest.mark.parametrize(
+    ("device_brightness", "ha_brightness", "restored_device_brightness"),
+    [(0, 0, 1), (50, 128, 50), (100, 255, 100)],
+)
+def test_brightness_conversions(
+    device_brightness: int,
+    ha_brightness: int,
+    restored_device_brightness: int,
+) -> None:
+    """Convert brightness between device and Home Assistant scales."""
+    assert tools.to_ha_brightness(device_brightness) == ha_brightness
+    assert tools.to_device_brightness(ha_brightness) == restored_device_brightness
+
+
+def test_brightness_conversion_handles_missing_device_value() -> None:
+    """Represent missing device brightness as unknown."""
+    assert tools.to_ha_brightness(None) is None
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(False, False), (True, True), (0, False), (1, True), (None, None), (2, None)],
+)
+def test_get_idle_light_on(value: object, expected: object) -> None:
+    """Read the device's explicit on/off field."""
+    assert tools.get_idle_light_on({"led": {"on": value}}) is expected
+
+
+def test_idle_light_payload_keeps_power_and_brightness_together() -> None:
+    """Write power and optional brightness as one atomic message."""
+    assert json.loads(
+        tools.create_idle_light_payload(is_on=True, current_mode=1, brightness=50)
+    ) == {
+        "settings": {
+            "on": True,
+            "current_mode": 1,
+            "rgb_info_brightness": "50",
+        },
+        "led": {"on": True, "brightness": 50},
+    }
+
+
+def test_idle_light_power_payload_preserves_brightness() -> None:
+    """Leave brightness unchanged when only toggling power."""
+    assert json.loads(tools.create_idle_light_payload(is_on=False, current_mode=1)) == {
+        "settings": {"on": False, "current_mode": 1},
+        "led": {"on": False},
+    }
