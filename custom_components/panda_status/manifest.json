@@ -4,6 +4,9 @@
   "codeowners": [
     "@ping-localhost"
   ],
+  "categories": [
+    "lighting.led_strips_controllers"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/ping-localhost/panda-status",
   "iot_class": "local_polling",
