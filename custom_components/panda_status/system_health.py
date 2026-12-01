@@ -10,7 +10,11 @@ from homeassistant.core import HomeAssistant, callback
 
 from . import tools
 from .const import DOMAIN
-from .websocket import PandaStatusWebsocketError, PandaStatusWebsocketTimeoutError
+from .websocket import (
+    PandaStatusWebsocketCommunicationError,
+    PandaStatusWebsocketError,
+    PandaStatusWebsocketTimeoutError,
+)
 
 if TYPE_CHECKING:
     from homeassistant.components import system_health
@@ -42,7 +46,8 @@ async def system_health_info(hass: HomeAssistant) -> dict[str, Any]:
         "PandaStatusConfigEntry", config_entries[0]
     )
 
-    url = config_entry.data.get(CONF_URL)
+    settings = {**config_entry.data, **config_entry.options}
+    url = settings.get(CONF_URL)
     if not url:
         _LOGGER.warning("Config entry for %s does not contain a URL", DOMAIN)
         return {"websocket_reachable": "Missing URL"}
@@ -51,7 +56,10 @@ async def system_health_info(hass: HomeAssistant) -> dict[str, Any]:
         await tools.test_credentials(url)
     except (TimeoutError, PandaStatusWebsocketTimeoutError):
         data = "timeout"
-    except (Exception, PandaStatusWebsocketError):  # noqa: BLE001
+    except (
+        PandaStatusWebsocketCommunicationError,
+        PandaStatusWebsocketError,
+    ):
         data = "unreachable"
     else:
         data = "ok"

@@ -7,6 +7,7 @@ https://github.com/ping-localhost/panda-status
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from homeassistant.const import CONF_URL, Platform
@@ -34,13 +35,16 @@ async def async_setup_entry(
     entry: PandaStatusConfigEntry,
 ) -> bool:
     """Set up this integration using UI."""
+    settings = {**entry.data, **entry.options}
     coordinator = PandaStatusDataUpdateCoordinator(
         hass=hass,
         logger=LOGGER,
         name=DOMAIN,
+        config_entry=entry,
+        update_interval=timedelta(seconds=30),
     )
     entry.runtime_data = PandaStatusData(
-        client=PandaStatusWebSocket(url=entry.data[CONF_URL], session=None),
+        client=PandaStatusWebSocket(url=settings[CONF_URL], session=None),
         coordinator=coordinator,
     )
 
@@ -48,8 +52,6 @@ async def async_setup_entry(
     await coordinator.async_config_entry_first_refresh()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
-
     return True
 
 
@@ -59,11 +61,3 @@ async def async_unload_entry(
 ) -> bool:
     """Handle removal of an entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-
-
-async def async_reload_entry(
-    hass: HomeAssistant,
-    entry: PandaStatusConfigEntry,
-) -> None:
-    """Reload config entry."""
-    await hass.config_entries.async_reload(entry.entry_id)
