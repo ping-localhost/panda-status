@@ -28,15 +28,14 @@ def extract_value(data: dict, dotted_key: str) -> Any:
 
 def get_idle_light_brightness(data: dict | None) -> int | None:
     """Return reported idle-light brightness on the device's 0-100 scale."""
-    value = extract_value(data, "led.brightness") if data else None
+    settings = extract_value(data, "settings") if data else None
+    list2 = settings.get("list2") if isinstance(settings, dict) else None
+    value = None
+    if isinstance(list2, list) and len(list2) > 1:
+        light = list2[1]
+        value = light.get("brightness") if isinstance(light, dict) else None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        settings = extract_value(data, "settings") if data else None
-        list2 = settings.get("list2") if isinstance(settings, dict) else None
-        if isinstance(list2, list) and len(list2) > 1:
-            light = list2[1]
-            value = light.get("brightness") if isinstance(light, dict) else None
-        else:
-            value = None
+        value = extract_value(data, "led.brightness") if data else None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     return round(max(0, min(DEVICE_BRIGHTNESS_MAX, value)))
@@ -44,13 +43,16 @@ def get_idle_light_brightness(data: dict | None) -> int | None:
 
 def get_idle_light_on(data: dict | None) -> bool | None:
     """Return the device's reported idle-light on/off state."""
+    brightness = get_idle_light_brightness(data)
+    if brightness is not None:
+        return brightness > 0
+
     value = extract_value(data, "led.on") if data else None
     if isinstance(value, bool):
         return value
     if isinstance(value, (int, float)) and value in (0, 1):
         return bool(value)
-    brightness = get_idle_light_brightness(data)
-    return brightness > 0 if brightness is not None else None
+    return None
 
 
 def create_idle_light_mode_payload() -> str:

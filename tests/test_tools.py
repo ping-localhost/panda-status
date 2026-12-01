@@ -94,6 +94,13 @@ def test_returns_none_for_missing_value() -> None:
         ({"led": {"brightness": "50"}}, None),
         ({"settings": {"list2": [{"brightness": 50}, {"brightness": 0}]}}, 0),
         ({"settings": {"list2": [{"brightness": 50}]}}, None),
+        (
+            {
+                "led": {"brightness": 100},
+                "settings": {"list2": [{}, {"brightness": 0}]},
+            },
+            0,
+        ),
     ],
 )
 def test_get_idle_light_brightness(data: dict, expected: int | None) -> None:
@@ -127,6 +134,15 @@ def test_brightness_conversion_handles_missing_device_value() -> None:
 def test_get_idle_light_on(value: object, expected: object) -> None:
     """Read the device's explicit on/off field."""
     assert tools.get_idle_light_on({"led": {"on": value}}) is expected
+
+
+def test_get_idle_light_on_prefers_idle_brightness_over_led_state() -> None:
+    """Use RGB idle-light brightness instead of unrelated LED power state."""
+    data = {
+        "led": {"on": True, "brightness": 100},
+        "settings": {"list2": [{}, {"brightness": 0}]},
+    }
+    assert tools.get_idle_light_on(data) is False
 
 
 @pytest.mark.parametrize(
