@@ -43,11 +43,6 @@ def get_idle_light_brightness(data: dict | None) -> int | None:
 
 def get_idle_light_on(data: dict | None) -> bool | None:
     """Return the device's reported idle-light on/off state."""
-    value = extract_value(data, "settings.on") if data else None
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, (int, float)) and value in (0, 1):
-        return bool(value)
     brightness = get_idle_light_brightness(data)
     if brightness is not None:
         return brightness > 0
@@ -60,16 +55,21 @@ def get_idle_light_on(data: dict | None) -> bool | None:
     return None
 
 
-def create_idle_light_payload(*, is_on: bool, brightness: int | None = None) -> str:
-    """Build a device command for RGB idle-light power and optional brightness."""
-    settings: dict[str, int | str] = {
-        "rgb_info_mode": 1,
-        "on": int(is_on),
-        "device_wakeup": 1,
-    }
-    if brightness is not None:
-        settings["rgb_info_brightness"] = str(brightness)
-    return json.dumps({"settings": settings})
+def create_idle_light_mode_payload() -> str:
+    """Build the command that enables the RGB idle-light mode."""
+    return json.dumps({"settings": {"rgb_info_mode": 1, "device_wakeup": 1}})
+
+
+def create_idle_light_payload(*, brightness: int) -> str:
+    """Build a device command for the RGB idle-light brightness."""
+    return json.dumps(
+        {
+            "settings": {
+                "rgb_info_brightness": str(brightness),
+                "device_wakeup": 1,
+            }
+        }
+    )
 
 
 def to_ha_brightness(device_brightness: int | None) -> int | None:

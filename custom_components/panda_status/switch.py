@@ -124,7 +124,8 @@ class PandaStatusRGBIdleSwitch(PandaStatusEntity, SwitchEntity):
 
     def _get_state_from_data(self) -> bool | None:
         """Get the current state from coordinator data."""
-        return tools.get_idle_light_on(self.coordinator.data)
+        brightness = tools.get_idle_light_brightness(self.coordinator.data)
+        return brightness > 0 if brightness is not None else None
 
     @callback
     def _handle_coordinator_update(self) -> None:
@@ -137,9 +138,9 @@ class PandaStatusRGBIdleSwitch(PandaStatusEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:  # noqa: ARG002
         """Turn on the RGB Idle Light."""
-        await self.coordinator.config_entry.runtime_data.client.async_send(
-            tools.create_idle_light_payload(is_on=True)
-        )
+        client = self.coordinator.config_entry.runtime_data.client
+        await client.async_send(tools.create_idle_light_mode_payload())
+        await client.async_send(tools.create_idle_light_payload(brightness=100))
         self._attr_is_on = True
         self.coordinator.schedule_idle_light_reconnect()
         self.async_write_ha_state()
@@ -147,7 +148,7 @@ class PandaStatusRGBIdleSwitch(PandaStatusEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:  # noqa: ARG002
         """Turn off the RGB Idle Light."""
         await self.coordinator.config_entry.runtime_data.client.async_send(
-            tools.create_idle_light_payload(is_on=False)
+            tools.create_idle_light_payload(brightness=0)
         )
         self._attr_is_on = False
         self.coordinator.schedule_idle_light_reconnect()
