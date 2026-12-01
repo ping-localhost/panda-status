@@ -16,6 +16,6 @@ dependencies = [
     "pyspeex-noise",
     "PyTurboJPEG",
     "pytest",
-    "ruff>=0.12.12",
+    "ruff>=0.17.6",
     "websockets",
 ]
