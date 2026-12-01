@@ -122,5 +122,5 @@ def validate_url(value: str | None) -> str:
 
 async def test_credentials(url: str) -> dict:
     """Validate credentials."""
-    client = PandaStatusWebSocket(url=url, session=None)
+    client = PandaStatusWebSocket(url=url)
     return await client.async_get_data()

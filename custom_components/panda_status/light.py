@@ -91,9 +91,11 @@ class PandaStatusIdleLight(PandaStatusEntity, LightEntity):
 
         client = self.coordinator.config_entry.runtime_data.client
         try:
-            await client.async_send(tools.create_idle_light_mode_payload())
-            await client.async_send(
-                tools.create_idle_light_payload(brightness=device_brightness)
+            await client.async_send_many(
+                (
+                    tools.create_idle_light_mode_payload(),
+                    tools.create_idle_light_payload(brightness=device_brightness),
+                )
             )
         finally:
             self.coordinator.schedule_idle_light_reconnect()
