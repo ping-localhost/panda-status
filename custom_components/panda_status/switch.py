@@ -124,30 +124,32 @@ class PandaStatusRGBIdleSwitch(PandaStatusEntity, SwitchEntity):
 
     def _get_state_from_data(self) -> bool | None:
         """Get the current state from coordinator data."""
-        last_msg = self.coordinator.data
-        if last_msg and "settings" in last_msg:
-            list2 = last_msg["settings"].get("list2", [])
-            if len(list2) > 1:
-                return list2[1].get("brightness", 0) > 0
-            return False
-        return None
+        brightness = tools.get_idle_light_brightness(self.coordinator.data)
+        return brightness > 0 if brightness is not None else None
 
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
+        if self.coordinator.idle_light_refresh_pending:
+            self.async_write_ha_state()
+            return
         self._attr_is_on = self._get_state_from_data()
         self.async_write_ha_state()
 
     async def async_turn_on(self, **kwargs: Any) -> None:  # noqa: ARG002
         """Turn on the RGB Idle Light."""
-        await self.coordinator.config_entry.runtime_data.client.async_send(
-            '{"settings":{"rgb_info_brightness":"100"}}'
-        )
-        await self.coordinator.async_request_refresh()
+        client = self.coordinator.config_entry.runtime_data.client
+        await client.async_send(tools.create_idle_light_mode_payload())
+        await client.async_send(tools.create_idle_light_payload(brightness=100))
+        self._attr_is_on = True
+        self.coordinator.schedule_idle_light_reconnect()
+        self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:  # noqa: ARG002
         """Turn off the RGB Idle Light."""
         await self.coordinator.config_entry.runtime_data.client.async_send(
-            '{"settings":{"rgb_info_brightness":"0"}}'
+            tools.create_idle_light_payload(brightness=0)
         )
-        await self.coordinator.async_request_refresh()
+        self._attr_is_on = False
+        self.coordinator.schedule_idle_light_reconnect()
+        self.async_write_ha_state()

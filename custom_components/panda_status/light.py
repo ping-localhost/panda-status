@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from custom_components.panda_status import tools
@@ -68,14 +67,12 @@ class PandaStatusIdleLight(PandaStatusEntity, LightEntity):
         self._attr_is_on = tools.get_idle_light_on(self.coordinator.data)
         self._attr_brightness = tools.to_ha_brightness(device_brightness)
 
-    def _current_mode(self) -> int:
-        """Return the active light-effect mode."""
-        mode = tools.extract_value(self.coordinator.data, "settings.current_mode")
-        return mode if isinstance(mode, int) and not isinstance(mode, bool) else 0
-
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
+        if self.coordinator.idle_light_refresh_pending:
+            self.async_write_ha_state()
+            return
         self._update_from_coordinator()
         self.async_write_ha_state()
 
@@ -86,37 +83,23 @@ class PandaStatusIdleLight(PandaStatusEntity, LightEntity):
             await self.async_turn_off()
             return
 
-        if brightness is None:
-            device_brightness = None
-        else:
-            device_brightness = tools.to_device_brightness(brightness)
-
-        await self.coordinator.config_entry.runtime_data.client.async_send(
-            tools.create_idle_light_payload(
-                is_on=True,
-                current_mode=self._current_mode(),
-                brightness=device_brightness,
-            )
+        ha_brightness = brightness or self._attr_brightness or 255
+        device_brightness = tools.to_device_brightness(ha_brightness)
+        client = self.coordinator.config_entry.runtime_data.client
+        await client.async_send(tools.create_idle_light_mode_payload())
+        await client.async_send(
+            tools.create_idle_light_payload(brightness=device_brightness)
         )
         self._attr_is_on = True
-        if device_brightness is not None:
-            self._attr_brightness = tools.to_ha_brightness(device_brightness)
+        self._attr_brightness = tools.to_ha_brightness(device_brightness)
+        self.coordinator.schedule_idle_light_reconnect()
         self.async_write_ha_state()
-        self.hass.async_create_task(self._async_reconcile_after_delay())
 
     async def async_turn_off(self, **kwargs: Any) -> None:  # noqa: ARG002
         """Turn off the light."""
         await self.coordinator.config_entry.runtime_data.client.async_send(
-            tools.create_idle_light_payload(
-                is_on=False,
-                current_mode=self._current_mode(),
-            )
+            tools.create_idle_light_payload(brightness=0)
         )
         self._attr_is_on = False
+        self.coordinator.schedule_idle_light_reconnect()
         self.async_write_ha_state()
-        self.hass.async_create_task(self._async_reconcile_after_delay())
-
-    async def _async_reconcile_after_delay(self) -> None:
-        """Refresh after the device has had time to apply a command."""
-        await asyncio.sleep(1)
-        await self.coordinator.async_request_refresh()
