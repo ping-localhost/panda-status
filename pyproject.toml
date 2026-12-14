@@ -11,7 +11,7 @@ dependencies = [
     "homeassistant>=2026.11.0",
     "mutagen",
     "numpy",
-    "pip>=26.3",
+    "pip>=26.3.1",
     "pymicro-vad",
     "pyspeex-noise",
     "PyTurboJPEG",
